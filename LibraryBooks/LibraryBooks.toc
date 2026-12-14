@@ -10,6 +10,9 @@
 ## OptionalDeps: TomTom
 ## IconTexture: Interface\AddOns\LibraryBooks\Textures\Icon
 
+## Category-enUS: Addons ZamestoTV
+## Category-ruRU: Аддоны ZamestoTV
+
 Core.lua
 Data.lua
 Zones.lua
