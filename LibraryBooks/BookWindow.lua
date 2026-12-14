@@ -278,6 +278,7 @@ local function BuildDifficulty()
     t.lh = PageHeader(t.left, false); t.rh = PageHeader(t.right, true)
     local CREAM, GOLD, DIM = { 0.94, 0.89, 0.78 }, { 0.96, 0.80, 0.40 }, { 0.72, 0.66, 0.55 }
     for _, pg in ipairs({ t.left, t.right }) do
+        -- dark, readable panel behind the table (a texture, so the page's own text stays above it)
         pg.bg = pg:CreateTexture(nil, "BACKGROUND"); wash(pg.bg, 0.06, 0.045, 0.035, 0.90)
         at(pg.bg, "TOPLEFT", -10, 6); at(pg.bg, "BOTTOMRIGHT", 10, -6)
         for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
@@ -537,6 +538,7 @@ local function BuildSettings()
     Check("set_mini", function() return db.showMini end, function(v) db.showMini = v; ns.Changed() end)
     Check("set_cont", function() return db.showContinent end, function(v) db.showContinent = v; ns.Changed() end)
     Check("set_unconf", function() return db.showUnconfirmed end, function(v) db.showUnconfirmed = v; ns.Changed() end)
+    Check("set_bags", function() return db.bagDetect end, function(v) db.bagDetect = v; ns.RefreshBags(); ns.Changed() end)
     Check("set_hidefound", function() return db.listHideDone end, function(v) db.listHideDone = v; ns.Changed() end)
     Check("set_outline", function() return db.mapOutline end, function(v) db.mapOutline = v; ns.Changed() end)
     Check("set_turnin", function() return db.showTurnIn end, function(v) db.showTurnIn = v; ns.Changed() end)
@@ -546,7 +548,7 @@ local function BuildSettings()
     y = y + 4
     local function Slider(key, min, max, step, get, set, fmt)
         local fs = Text(R, 12, INK2); fs:SetPoint("TOPLEFT", 0, -y)
-        local s = InkSlider(R, min, max, step, get, set, fmt); s:SetPoint("TOPLEFT", 0, -y - 20); y = y + 50
+        local s = InkSlider(R, min, max, step, get, set, fmt); s:SetPoint("TOPLEFT", 0, -y - 20); y = y + 46
         s.fs, s.key = fs, key; t.sliders[#t.sliders + 1] = s
     end
     Slider("set_size", 12, 40, 1, function() return db.iconSize end, function(v) db.iconSize = v; ns.Changed() end)
@@ -815,6 +817,7 @@ end
 
 function UI.ApplyScale() if frame then frame:SetScale(ns.db.uiScale or 1) end end
 
+-- Reward item names arrive asynchronously.
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 ev:SetScript("OnEvent", function()

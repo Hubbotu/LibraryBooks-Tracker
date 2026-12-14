@@ -2,7 +2,7 @@ local ADDON, ns = ...
 
 local REFRESH_EVENTS = {
     "PLAYER_ENTERING_WORLD", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "QUEST_REMOVED",
-    "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA",
+    "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "BAG_UPDATE_DELAYED",
 }
 
 local handlers = {}
@@ -14,6 +14,7 @@ end
 function handlers.PLAYER_LOGIN(frame)
     local faction = UnitFactionGroup("player")
     ns.faction = (faction == "Horde") and "Horde" or "Alliance"
+    ns.RefreshBags()
     ns.UI.Init()
     ns.Pins.Init()
     ns.MinimapButton.Init()

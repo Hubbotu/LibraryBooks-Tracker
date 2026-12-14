@@ -3,15 +3,12 @@
 ## Notes: Tracker, map pins, TomTom/map-pin waypoints and difficulty hints for the 40 Library books.
 ## Notes-ruRU: Трекер 40 книг библиотеки: метки на картах, маршруты TomTom и подсказки по сложности.
 ## Notes-deDE: Tracker für die 40 Bibliotheksbücher: Kartenpins, TomTom-/Kartenmarkierungen und Schwierigkeitshinweise.
-## Version: 1.8.1
+## Version: 1.8.2
 ## Author: ZamestoTV
 ## SavedVariables: LibraryBooksDB
 ## SavedVariablesPerCharacter: LibraryBooksCharDB
 ## OptionalDeps: TomTom
 ## IconTexture: Interface\AddOns\LibraryBooks\Textures\Icon
-
-## Category-enUS: Addons ZamestoTV
-## Category-ruRU: Аддоны ZamestoTV
 
 Core.lua
 Data.lua

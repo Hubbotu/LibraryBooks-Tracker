@@ -25,6 +25,7 @@ ns.defaults = {
     wpMode = "tomtom",
     warnings = true,
     showTurnIn = true,
+    bagDetect = true,
     mapOutline = true,
     showLocalTip = true,
     uiScale = 1,
@@ -98,11 +99,27 @@ do
     if questApi and questApi.IsQuestFlaggedCompleted then isDone = questApi.IsQuestFlaggedCompleted end
 end
 
+-- Books that currently sit in the bags (or the bank); refreshed on bag changes, not on every query.
+local heldItems = {}
+function ns.RefreshBags()
+    local api = C_Item
+    local countOf = (api and api.GetItemCount) or GetItemCount
+    for _, b in ipairs(ns.books) do
+        local n = 0
+        if b.item and countOf then
+            local ok, v = pcall(countOf, b.item, true)
+            if ok and type(v) == "number" then n = v end
+        end
+        heldItems[b.id] = n > 0
+    end
+end
+
 function ns.IsCollected(book)
     if book.q and isDone then
         local ok, res = pcall(isDone, book.q)
         if ok and res then return true, "quest" end
     end
+    if ns.db and ns.db.bagDetect and heldItems[book.id] then return true, "bag" end
     if ns.charDB and ns.charDB.manual[book.id] then return true, "manual" end
     return false
 end
@@ -121,7 +138,7 @@ end
 
 function ns.ToggleManual(book)
     local done, how = ns.IsCollected(book)
-    if how == "quest" then return false end
+    if how == "quest" or how == "bag" then return false end
     ns.charDB.manual[book.id] = (not done) or nil
     ns.Changed()
     return true
@@ -137,7 +154,7 @@ local queued
 function ns.QueueRefresh()
     if queued then return end
     queued = true
-    local function fire() queued = false; ns.Changed() end
+    local function fire() queued = false; ns.RefreshBags(); ns.Changed() end
     C_Timer.After(0.4, fire)
 end
 
@@ -167,6 +184,7 @@ end
 
 function ns.Print(msg) print("|cffe8c14aLibrary Books|r: " .. msg) end
 
+-- Original in-game icon of a book item (falls back to a generic book).
 function ns.BookIcon(book)
     local id, icon = book.item, nil
     if id then
@@ -189,6 +207,7 @@ function ns.CurrentMap()
     return api.GetBestMapForUnit("player")
 end
 
+-- Map info of an ID, or nil when this client does not know that map.
 function ns.MapInfo(id)
     local api = C_Map
     if not api or not api.GetMapInfo then return nil end
@@ -214,6 +233,7 @@ function ns.LocalBooks()
     return list
 end
 
+-- Uncollected books of the current location first, everything else keeps its order.
 function ns.OrderLocalFirst(list)
     local map, first, rest = ns.CurrentMap(), {}, {}
     for _, b in ipairs(list) do
